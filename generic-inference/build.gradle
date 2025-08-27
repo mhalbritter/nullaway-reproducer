@@ -1,0 +1,44 @@
+plugins {
+    id 'java'
+    id "net.ltgt.errorprone" version '4.3.0'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(24)
+    }
+}
+
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+String nullAwayVersion = "0.12.10-SNAPSHOT"
+String errorProneVersion = "2.41.0"
+
+dependencies {
+    implementation "com.uber.nullaway:nullaway:$nullAwayVersion"
+    errorprone "com.uber.nullaway:nullaway:$nullAwayVersion"
+    errorprone "com.google.errorprone:error_prone_core:$errorProneVersion"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.errorprone {
+        disableAllChecks = true
+        option("NullAway:OnlyNullMarked", "true")
+        option("NullAway:CustomContractAnnotations", "org.springframework.lang.Contract")
+        option("NullAway:JSpecifyMode", "true")
+        option("NullAway:WarnOnGenericInferenceFailure", "true")
+        error("NullAway")
+    }
+    if (name.toLowerCase().contains("test")) {
+        // Disable errorprone in tests
+        options.errorprone {
+            disable("NullAway")
+        }
+    }
+}
